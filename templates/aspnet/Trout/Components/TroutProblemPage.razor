@@ -1,0 +1,17 @@
+<TroutShell Page="Page" Title="@Title">
+    <section class="t-problem" role="alert">
+        <h1>@Title</h1>
+        <p>@Message</p>
+        @if (Page is not null)
+        {
+            <p><a href="@Page.BoardHref(Page.Options.BoardSlug)">Back to the board</a></p>
+        }
+    </section>
+</TroutShell>
+
+@code {
+    [Parameter] public string BasePath { get; set; } = "";
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string Message { get; set; } = "";
+    [Parameter] public TroutPageContext? Page { get; set; }
+}

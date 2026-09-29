@@ -1,0 +1,96 @@
+<TroutShell Page="View.Page" Title="@($"{View.Board.Name} - {View.Page.App.Name}")" Crumb="@View.Board.Name">
+    @if (View.Page.CanWrite)
+    {
+        <details class="t-file">
+            <summary>File a task</summary>
+            <TroutForm Page="View.Page" Action="@($"{View.Page.BoardHref(View.Board.Slug)}/tasks")" Class="t-form">
+                <div>
+                    <label for="t-title">Title</label>
+                    <input id="t-title" name="title" type="text" maxlength="400" required autocomplete="off" />
+                </div>
+                <div>
+                    <label for="t-desc">What happened, or what you want (optional)</label>
+                    <textarea id="t-desc" name="description" maxlength="20000" rows="4"></textarea>
+                </div>
+                <div class="t-btn--row">
+                    <button class="t-btn t-btn--primary" type="submit">File it</button>
+                    <span class="t-muted">It lands in @View.Page.StatusLabel(TroutStatuses.NeedsTriage) for the agent to pick up.</span>
+                </div>
+            </TroutForm>
+        </details>
+    }
+
+    <section class="t-inbox" aria-labelledby="t-inbox-h">
+        <div class="t-inbox-head">
+            <h2 id="t-inbox-h">@View.Page.StatusLabel(TroutStatuses.NeedsTriage)</h2>
+            <span class="t-count">@View.Inbox.Count</span>
+            <span class="t-muted">New work waits here until the agent triages it: it sets the priority, labels and assignee, then moves it onto the board or comments to say why not.</span>
+        </div>
+        @if (View.Inbox.Count == 0)
+        {
+            <p class="t-faint" style="margin:0">Nothing waiting.</p>
+        }
+        else
+        {
+            <ol class="t-inbox-list">
+                @foreach (var card in View.Inbox)
+                {
+                    <li><TroutCard Page="View.Page" BoardSlug="@View.Board.Slug" Card="card" /></li>
+                }
+            </ol>
+        }
+    </section>
+
+    @if (View.IsEmpty)
+    {
+        <section class="t-empty">
+            <h2>Nothing on this board yet</h2>
+            <p>Anyone who can see this board can file a task, comment on one, attach a file to one, or cancel one. Filed tasks land in @View.Page.StatusLabel(TroutStatuses.NeedsTriage), and the agent picks them up at the start of its next session.</p>
+            <p>Priority, assignee, labels, dates and moving work along the board belong to the agent, so they are read-only here. That is deliberate: if you want something changed that the board won't let you change, say so in a comment and the agent will act on it at triage.</p>
+            <p>Approving work in review and reopening closed work are the two calls reserved for people. @View.Page.PrivilegeNote</p>
+        </section>
+    }
+
+    <div class="t-board">
+        @foreach (var column in View.Columns)
+        {
+            <section class="t-col" aria-labelledby="t-col-@column.Status">
+                <div class="t-col-head">
+                    <h2 id="t-col-@column.Status">@column.Label</h2>
+                    <span class="t-count">@(column.Cards.Count + column.Hidden)</span>
+                    @if (column.Unknown)
+                    {
+                        <span class="t-pill" title="A newer version of trout wrote this status. This board shows it as-is and leaves these tasks alone.">unrecognised</span>
+                    }
+                </div>
+                @if (column.Cards.Count == 0)
+                {
+                    <div class="t-col-empty">Empty</div>
+                }
+                else
+                {
+                    <ol class="t-cards">
+                        @foreach (var card in column.Cards)
+                        {
+                            <li><TroutCard Page="View.Page" BoardSlug="@View.Board.Slug" Card="card" ShowStatus="column.Unknown" /></li>
+                        }
+                    </ol>
+                }
+                @if (column.Hidden > 0)
+                {
+                    <div class="t-col-more">+@column.Hidden closed more than @View.Page.Options.ClosedDays days ago</div>
+                }
+            </section>
+        }
+    </div>
+
+    <p class="t-foot">
+        The agent maintains this board. People file, comment, attach files and cancel; privileged people approve and reopen.
+        Anything else, ask for in a comment. Task keys such as @(View.Board.KeyPrefix)-1 go in commit messages and PR titles,
+        which is how shipped work finds its way back here.
+    </p>
+</TroutShell>
+
+@code {
+    [Parameter, EditorRequired] public TroutBoardView View { get; set; } = default!;
+}

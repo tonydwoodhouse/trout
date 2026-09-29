@@ -1,0 +1,23 @@
+{
+  "name": "trout",
+  "owner": {
+    "name": "Tony Woodhouse",
+    "url": "https://github.com/tonydwoodhouse"
+  },
+  "description": "Trout, an agent-maintained task board for Claude Code.",
+  "plugins": [
+    {
+      "name": "trout",
+      "source": "./",
+      "description": "Task Routing - an agent-maintained task board scaffolded into your web app, backed by one shared SQL database.",
+      "category": "productivity",
+      "tags": [
+        "tasks",
+        "kanban",
+        "mcp",
+        "sql-server",
+        "aspnet"
+      ]
+    }
+  ]
+}

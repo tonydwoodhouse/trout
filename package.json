@@ -1,0 +1,33 @@
+{
+  "name": "trout",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Trout (Task Routing) - a Claude Code plugin: shared task database, MCP server, ASP.NET board scaffold.",
+  "license": "MIT",
+  "author": "Tony Woodhouse (https://github.com/tonydwoodhouse)",
+  "homepage": "https://github.com/tonydwoodhouse/trout",
+  "bugs": {
+    "url": "https://github.com/tonydwoodhouse/trout/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tonydwoodhouse/trout.git"
+  },
+  "mcpName": "io.github.tonydwoodhouse/trout",
+  "bin": {
+    "trout": "./scripts/trout.mjs"
+  },
+  "scripts": {
+    "trout": "node scripts/trout.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.1",
+    "tedious": "^18.6.1",
+    "zod": "^4.6.5"
+  }
+}

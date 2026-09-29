@@ -1,0 +1,21 @@
+@* Every POST the board makes, with its antiforgery field. The board is a
+   cookie-authenticated page, so a form without one would let another site file,
+   comment or cancel as whoever is signed in. *@
+<form method="post" action="@Action" class="@Class" id="@Id" enctype="@Enctype">
+    <input type="hidden" name="@Page.Token.FieldName" value="@Page.Token.Value" />
+    @ChildContent
+</form>
+
+@code {
+    [Parameter, EditorRequired] public TroutPageContext Page { get; set; } = default!;
+    [Parameter, EditorRequired] public string Action { get; set; } = default!;
+    [Parameter] public string? Class { get; set; }
+
+    /// <summary>Set when buttons elsewhere on the page post this form through their form attribute.</summary>
+    [Parameter] public string? Id { get; set; }
+
+    /// <summary>multipart/form-data for the upload form; the rest post ordinary fields.</summary>
+    [Parameter] public string? Enctype { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

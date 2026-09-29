@@ -1,0 +1,44 @@
+<a class="t-card" href="@Page.TaskHref(BoardSlug, Card.TaskKey)">
+    <div class="t-card-top">
+        <span class="t-key">@Card.TaskKey</span>
+        @if (Card.Priority != "none")
+        {
+            <span class="t-prio t-prio--@TroutText.Token(Card.Priority, TroutStatuses.Priorities)">@TroutText.Priority(Card.Priority)</span>
+        }
+    </div>
+    <div class="t-card-title">@Card.Title</div>
+    <div class="t-card-meta">
+        @if (ShowStatus)
+        {
+            <span class="t-pill">@Page.StatusLabel(Card.Status)</span>
+        }
+        @* Derived from the releases this task is in, so it cannot drift. Visible to
+           everyone, because "production, 12 Sep" is what stakeholders open the
+           board to find out. *@
+        @if (Card.Deployment is { } deployment)
+        {
+            <span class="t-dep" title="@($"Released in {deployment.ReleaseLabel}")">@TroutText.Deployment(deployment)</span>
+        }
+        @foreach (var label in Card.Labels)
+        {
+            <span class="t-label">@label.Name</span>
+        }
+        @if (Card.AssigneeName is not null)
+        {
+            <span>@Card.AssigneeName</span>
+        }
+        @if (Card.DueAt is { } due)
+        {
+            var overdue = due < DateTime.UtcNow && !TroutStatuses.Closed.Contains(Card.Status);
+            <span class="@(overdue ? "t-overdue" : null)">due @TroutText.Day(due)</span>
+        }
+        <time class="t-faint" datetime="@TroutText.Iso(Card.UpdatedAt)" title="Updated @TroutText.When(Card.UpdatedAt)">@TroutText.Ago(Card.UpdatedAt)</time>
+    </div>
+</a>
+
+@code {
+    [Parameter, EditorRequired] public TroutPageContext Page { get; set; } = default!;
+    [Parameter, EditorRequired] public string BoardSlug { get; set; } = default!;
+    [Parameter, EditorRequired] public TroutTaskCard Card { get; set; } = default!;
+    [Parameter] public bool ShowStatus { get; set; }
+}

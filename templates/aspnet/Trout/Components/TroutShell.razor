@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>@Title</title>
+    @((MarkupString)("<style>" + TroutStyles.Css + "</style>"))
+    @if (Page?.Branding.Css is { } accent)
+    {
+        @* Colours this code derived and re-emitted as hex, never the configured string. *@
+        @((MarkupString)("<style>" + accent + "</style>"))
+    }
+</head>
+<body>
+    <header class="t-top">
+        @if (Page?.Branding.LogoUrl is { } logo)
+        {
+            @* A logo with a dark wordmark disappears on the board's dark surface, so
+               an app that has a second file gets both, and CSS picks. *@
+            <img class="t-logo @(Page.Branding.HasThemedLogos ? "t-logo--light" : null)" src="@logo" alt="" />
+            @if (Page.Branding.LogoUrlDark is { } darkLogo)
+            {
+                <img class="t-logo t-logo--dark" src="@darkLogo" alt="" />
+            }
+        }
+        @if (Page is not null)
+        {
+            <a class="t-brand" href="@Page.BoardHref(Page.Options.BoardSlug)">@Page.App.Name</a>
+        }
+        else
+        {
+            <span class="t-brand">Trout</span>
+        }
+        @if (Crumb is not null)
+        {
+            <span class="t-sep">/</span>
+            <span>@Crumb</span>
+        }
+        <span class="t-spacer"></span>
+        @if (Page?.Branding is { HasBackLink: true } brand)
+        {
+            <a class="t-back" href="@brand.BackHref">&larr; @brand.BackText</a>
+        }
+        @if (Page is not null)
+        {
+            <span class="t-who" title="@Page.PrivilegeNote">
+                @Page.Viewer.Principal.DisplayName
+                @if (Page.CanApprove)
+                {
+                    <span class="t-pill">Approver</span>
+                }
+            </span>
+        }
+    </header>
+    @if (Page?.Snapshot.SkewMessage is { } skew)
+    {
+        <div class="t-banner t-banner--@Page.Snapshot.SkewLevel" role="status">@skew</div>
+    }
+    @if (Page?.Notice is { } notice)
+    {
+        <div class="t-notice t-notice--@notice.Level" role="status">@notice.Text</div>
+    }
+    <main class="t-main">
+        @ChildContent
+    </main>
+    @if (Page is not null)
+    {
+        @((MarkupString)("<script>" + TroutScript.For(Page.Options.PollSeconds) + "</script>"))
+    }
+</body>
+</html>
+
+@code {
+    [Parameter] public TroutPageContext? Page { get; set; }
+    [Parameter] public string Title { get; set; } = "Trout";
+    [Parameter] public string? Crumb { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

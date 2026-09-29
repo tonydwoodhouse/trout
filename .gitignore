@@ -1,0 +1,4 @@
+node_modules/
+trout.config.json
+*.local.json
+.env

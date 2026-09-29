@@ -1,0 +1,259 @@
+@{
+    var ctx = View.Page;
+    var task = View.Task;
+    var commentIds = task.Comments.Select(c => c.CommentId).ToHashSet();
+    var actions = View.Actions();
+}
+<TroutShell Page="ctx" Title="@($"{task.TaskKey} {task.Title}")" Crumb="@View.Board.Name">
+    <article class="t-task">
+        <nav class="t-back"><a href="@ctx.BoardHref(View.Board.Slug)">&larr; @View.Board.Name</a></nav>
+
+        <header class="t-task-head">
+            <span class="t-key">@task.TaskKey</span>
+            <h1>@task.Title</h1>
+        </header>
+
+        @* The decisions reserved for people. Everything else on this page is the
+           agent's: read-only here, and asked for in a comment instead.
+
+           The buttons sit here but belong to the comment form further down, through
+           the form attribute, so whatever is typed there travels with whichever
+           action is chosen - requesting changes without saying what to change would
+           leave the agent nothing to act on. The ones that need no note skip the
+           browser's validation of it. *@
+        @if (actions.Count > 0)
+        {
+            <div class="t-acts">
+                @foreach (var action in actions)
+                {
+                    <button class="t-btn @(action.Primary ? "t-btn--primary" : null)" type="submit"
+                            form="t-note" formaction="@ctx.ActionHref(task.TaskKey, action.Code)"
+                            formnovalidate="@(!action.NeedsNote)" data-confirm="@action.Confirm">@action.Label</button>
+                }
+            </div>
+        }
+        @if (View.PrivilegeNote() is { } privilege)
+        {
+            <p class="t-hint">@privilege</p>
+        }
+
+        <dl class="t-meta">
+            <div><dt>Status</dt><dd><span class="t-pill">@ctx.StatusLabel(task.Status)</span></dd></div>
+            <div><dt>Priority</dt><dd><span class="t-prio t-prio--@TroutText.Token(task.Priority, TroutStatuses.Priorities)">@TroutText.Priority(task.Priority)</span></dd></div>
+            <div><dt>Assignee</dt><dd>@(task.AssigneeName ?? "Unassigned")</dd></div>
+            <div><dt>Reporter</dt><dd>@(task.ReporterName ?? "Agent")</dd></div>
+            <div>
+                <dt>Labels</dt>
+                <dd>
+                    @if (task.Labels.Count == 0)
+                    {
+                        <span class="t-faint">None</span>
+                    }
+                    @foreach (var label in task.Labels)
+                    {
+                        <span class="t-label">@label.Name</span>
+                    }
+                </dd>
+            </div>
+            @if (task.DueAt is { } due)
+            {
+                <div><dt>Due</dt><dd>@TroutText.Day(due)</dd></div>
+            }
+            @if (task.Deployment is { } deployment)
+            {
+                <div>
+                    <dt>Deployment</dt>
+                    <dd><span class="t-dep" title="@($"Released in {deployment.ReleaseLabel}")">@TroutText.Deployment(deployment)</span></dd>
+                </div>
+            }
+            <div><dt>Created</dt><dd><time datetime="@TroutText.Iso(task.CreatedAt)">@TroutText.When(task.CreatedAt)</time></dd></div>
+            <div><dt>Updated</dt><dd><time datetime="@TroutText.Iso(task.UpdatedAt)">@TroutText.When(task.UpdatedAt)</time></dd></div>
+            @if (task.StartedAt is { } started)
+            {
+                <div><dt>Started</dt><dd>@TroutText.When(started)</dd></div>
+            }
+            @if (task.CompletedAt is { } completed)
+            {
+                <div><dt>@(task.Status == TroutStatuses.Cancelled ? "Cancelled" : "Completed")</dt><dd>@TroutText.When(completed)</dd></div>
+            }
+        </dl>
+
+        <section class="t-section">
+            <h2>Description</h2>
+            @if (string.IsNullOrWhiteSpace(task.Description))
+            {
+                <p class="t-faint">No description.</p>
+            }
+            else
+            {
+                <div class="t-prose">@task.Description</div>
+            }
+        </section>
+
+        @if (task.Links.Count > 0)
+        {
+            <section class="t-section">
+                <h2>Related</h2>
+                <ul class="t-list">
+                    @foreach (var link in task.Links)
+                    {
+                        <li>
+                            <span class="t-muted">@LinkVerb(link)</span>
+                            <a href="@ctx.TaskHref(View.Board.Slug, link.RelatedKey)"><span class="t-key">@link.RelatedKey</span> @link.RelatedTitle</a>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+
+        @* Where this work shipped. A release is a batch of tasks, not a task, and the
+           agent opens one at deploy time from the keys in the commits; the badge
+           above is derived from these rows, which is why it cannot drift. *@
+        @if (task.Releases.Count > 0)
+        {
+            <section class="t-section">
+                <h2>Releases</h2>
+                <ul class="t-list">
+                    @foreach (var release in task.Releases)
+                    {
+                        <li class="t-release">
+                            <span class="t-key">@release.Label</span>
+                            @if (release.Environments.Count == 0)
+                            {
+                                <span class="t-faint">opened @TroutText.Day(release.CreatedAt), not yet deployed anywhere</span>
+                            }
+                            else
+                            {
+                                @foreach (var env in release.Environments)
+                                {
+                                    <span class="@(env.Status == TroutEnvironments.Deployed ? "t-dep" : "t-pill")">@TroutText.ReleaseEnvironment(env)</span>
+                                }
+                            }
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+
+        @* Attaching is a human action like commenting: anyone who can see the board
+           may add a file, and whoever added one may take it away again. Removing
+           deletes the bytes outright - the one thing trout ever deletes - so the
+           button asks first, and the history keeps the line either way. *@
+        @if (task.Attachments.Count > 0 || ctx.CanAttach)
+        {
+            <section class="t-section">
+                <h2>Attachments</h2>
+                @if (task.Attachments.Count == 0)
+                {
+                    <p class="t-faint">Nothing attached yet.</p>
+                }
+                else
+                {
+                    <ul class="t-list">
+                        @foreach (var a in task.Attachments)
+                        {
+                            <li class="t-attach">
+                                <a href="@ctx.AttachmentHref(a.AttachmentId)">@a.Filename</a>
+                                <span class="t-faint">@TroutText.Bytes(a.SizeBytes) &middot; @(a.UploadedByName ?? "Agent"), @TroutText.Day(a.UploadedAt)</span>
+                                @if (View.CanRemove(a))
+                                {
+                                    <TroutForm Page="ctx" Action="@ctx.AttachmentActionHref(a.AttachmentId, "delete")">
+                                        <button class="t-btn t-btn--small" type="submit"
+                                                data-confirm="@($"Remove {a.Filename}? The file itself is deleted and cannot be recovered. The task's history keeps a line saying it was attached and then removed.")">Remove</button>
+                                    </TroutForm>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+
+                @if (ctx.CanAttach)
+                {
+                    <TroutForm Page="ctx" Class="t-form" Enctype="multipart/form-data"
+                               Action="@ctx.ActionHref(task.TaskKey, "attachments")">
+                        <div style="margin-top:12px">
+                            <label for="t-file">Attach a file</label>
+                            <input id="t-file" type="file" name="file" required accept="@TroutAttachments.Accept(ctx.Options)" />
+                        </div>
+                        <div class="t-btn--row">
+                            <button class="t-btn" type="submit">Attach</button>
+                            <span class="t-muted">Up to @TroutText.Bytes(TroutAttachments.MaxBytes(ctx.Options)). @TroutAttachments.Describe(ctx.Options)</span>
+                        </div>
+                    </TroutForm>
+                }
+            </section>
+        }
+
+        <section class="t-section">
+            <h2>Comments</h2>
+            @if (task.Comments.Count == 0)
+            {
+                <p class="t-faint">No comments yet. A comment is how to ask for anything the board won't let you change directly.</p>
+            }
+            else
+            {
+                <ol class="t-list">
+                    @foreach (var c in task.Comments)
+                    {
+                        var agent = c.ActorType == "agent";
+                        var reply = c.ParentCommentId is not null && commentIds.Contains(c.ParentCommentId);
+                        <li class="t-comment @(agent ? "t-comment--agent" : null) @(reply ? "t-comment--reply" : null)">
+                            <div class="t-comment-head">
+                                <strong>@(agent ? "Agent" : c.AuthorName ?? "Someone")</strong>
+                                <time datetime="@TroutText.Iso(c.CreatedAt)" title="@TroutText.When(c.CreatedAt)">@TroutText.Ago(c.CreatedAt)</time>
+                            </div>
+                            <div class="t-comment-body">@c.Body</div>
+                        </li>
+                    }
+                </ol>
+            }
+
+            @if (ctx.CanWrite)
+            {
+                <TroutForm Page="ctx" Id="t-note" Class="t-form" Action="@ctx.ActionHref(task.TaskKey, "comments")">
+                    <div style="margin-top:12px">
+                        <label for="t-body">Add a comment</label>
+                        <textarea id="t-body" name="body" maxlength="20000" rows="3" required
+                                  placeholder="Priority, assignee, labels and where this sits on the board are the agent's. Ask for them here and it will action them at triage."></textarea>
+                    </div>
+                    <div class="t-btn--row">
+                        <button class="t-btn" type="submit">Comment</button>
+                        <span class="t-muted">The agent reads new comments at the start of its next session.</span>
+                    </div>
+                </TroutForm>
+            }
+        </section>
+
+        <section class="t-section">
+            <h2>History</h2>
+            <ol class="t-history">
+                @foreach (var e in task.Events)
+                {
+                    var line = TroutText.Describe(e, task, ctx);
+                    if (line is null)
+                    {
+                        continue;
+                    }
+                    <li>
+                        <strong>@TroutText.Actor(e)</strong> @line
+                        <time class="t-faint" datetime="@TroutText.Iso(e.OccurredAt)" title="@TroutText.When(e.OccurredAt)">&middot; @TroutText.Ago(e.OccurredAt)</time>
+                    </li>
+                }
+            </ol>
+        </section>
+    </article>
+</TroutShell>
+
+@code {
+    [Parameter, EditorRequired] public TroutTaskView View { get; set; } = default!;
+
+    private static string LinkVerb(TroutLink link) => (link.LinkType, link.Direction) switch
+    {
+        ("blocks", "outgoing") => "Blocks",
+        ("blocks", _) => "Blocked by",
+        ("duplicates", "outgoing") => "Duplicates",
+        ("duplicates", _) => "Duplicated by",
+        ("relates_to", _) => "Related to",
+        (var t, _) => t.Replace('_', ' '),
+    };
+}

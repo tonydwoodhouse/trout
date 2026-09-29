@@ -1,0 +1,22 @@
+# A real SQL Server for testing. The locking and type behaviour is the thing being
+# tested, so an in-memory fake would not be testing it.
+#
+#   docker compose up -d
+#   TROUT_TEST_CONNECTION="Server=localhost,14330;Database=master;User ID=sa;Password=Trout_Dev_2026!;Encrypt=true;TrustServerCertificate=true" npm test
+#
+# The integration test creates and drops its own database per run, so it never
+# touches the shared task database.
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: trout-sql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Trout_Dev_2026!"
+      MSSQL_PID: Developer
+    ports:
+      - "14330:1433"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      retries: 12

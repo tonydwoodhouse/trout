@@ -1,0 +1,8 @@
+# Line endings are settled here rather than left to each contributor's
+# core.autocrlf. Everything in this repo is text, and all of it is stored and
+# checked out as LF - including the C# and Razor templates, which are written
+# into host apps by the scaffolder. The scaffold's content hashes already
+# normalise line endings and the BOM, so a mixed checkout could never fake an
+# edit; what it did do was show untouched files as modified. Declaring it means
+# the working tree matches the index on every platform.
+* text=auto eol=lf
