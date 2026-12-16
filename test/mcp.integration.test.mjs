@@ -315,6 +315,6 @@ describe('trout-mcp against a real SQL Server', { skip: BASE ? false : 'set TROU
       "SELECT a.slug, c.deployment_label, c.client_kind FROM trout_app_clients c "
       + "JOIN trout_apps a ON a.app_id = c.app_id WHERE c.client_kind = 'agent' ORDER BY a.slug"
     );
-    assert.deepEqual(rows.map((r) => `${r.slug}/${r.deployment_label}`), ['initech/test-runner', 'acme/test-runner']);
+    assert.deepEqual(rows.map((r) => `${r.slug}/${r.deployment_label}`), ['acme/test-runner', 'initech/test-runner']);
   });
 });
