@@ -1,5 +1,8 @@
 # Trout
 
+[![CI](https://github.com/tonydwoodhouse/trout/actions/workflows/ci.yml/badge.svg)](https://github.com/tonydwoodhouse/trout/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **Task Routing**: a Claude Code plugin that puts an agent-maintained task board
 inside your web app.
 
@@ -201,9 +204,23 @@ and dark themes.
 
 ## Status and roadmap
 
-Trout 1.0 supports SQL Server and ASP.NET Core hosts. A Postgres dialect is
-ported at the schema level but not wired up. See [CHANGELOG.md](CHANGELOG.md) for
-releases. Issues and discussions are welcome.
+Trout 1.0 supports SQL Server (and Azure SQL) with ASP.NET Core hosts. See
+[CHANGELOG.md](CHANGELOG.md) for releases.
+
+Next up:
+
+- **Easier to try.** A one-command local demo with a seeded board, so you can see
+  Trout working before wiring it into an app.
+- **Postgres.** The schema is already ported; the dialect is being wired up.
+- **More host stacks.** A shared board front end with thin adapters per stack,
+  starting with Node (NestJS), then Python (FastAPI).
+- **A standalone board app** for teams whose app can't host the board itself.
+
+## Contributing
+
+Issues, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md)
+and the [code of conduct](CODE_OF_CONDUCT.md). Report security issues privately,
+as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

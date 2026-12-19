@@ -1,0 +1,51 @@
+name: Bug report
+description: Something in Trout doesn't work the way the docs say it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Please leave out connection strings, passwords and anything else secret.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run `/trout:init` in ...
+        2. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Commands (init, migrate, status, grants, triage, upgrade)
+        - MCP server and tools
+        - Skills
+        - Scaffolded board (ASP.NET)
+        - Database and migrations
+        - Docs
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: The output of `/trout:status` is ideal. Otherwise give the Trout, Claude Code, Node, SQL Server and .NET versions.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or error output
+      render: text
