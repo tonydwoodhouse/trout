@@ -4,6 +4,16 @@ All notable changes to Trout are recorded here. Trout follows
 [semantic versioning](https://semver.org/). A release that needs a schema
 migration says so.
 
+## 1.2.1 - mark stripe
+
+- **Brand**: on the dark fish (`mark.svg`, `mark-mono.svg`, both lockups and the
+  social preview), the stripe now starts further from the tail, to match the
+  light fish. A light stripe on a dark body looks longer than the same stripe
+  the other way round. The stripe keeps its width, and the light fish, the
+  favicons and the plugin icon are unchanged.
+
+No schema change and no board change. Schema version 3.
+
 ## 1.2.0 - dependency updates
 
 - **Node.js 22.12 or later** is now required. Node 20 reached end of life in

@@ -2,7 +2,7 @@
   "name": "trout",
   "displayName": "Trout",
   "description": "Task Routing - an agent-maintained task board scaffolded into your web app, backed by one shared SQL database. Claude triages, grooms and ships the work; your team watches and steers from the board.",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "author": {
     "name": "Tony Woodhouse",
     "url": "https://github.com/tonydwoodhouse"
