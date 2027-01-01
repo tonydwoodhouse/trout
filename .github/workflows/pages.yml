@@ -1,0 +1,119 @@
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "brand/**"
+  pull_request:
+    paths:
+      - "site/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy the landing page
+    # Only this repository publishes; forks skip the deploy.
+    if: github.repository == 'tonydwoodhouse/trout' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  lighthouse:
+    name: Lighthouse accessibility (light and dark)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Lighthouse has no colour-scheme setting, so the check drives it from
+      # Node: Puppeteer emulates the prefers-color-scheme media feature on the
+      # page, and Lighthouse audits that page. Installed outside the repo, so
+      # package.json and the lockfile are untouched.
+      - name: Install Lighthouse
+        run: npm install --prefix "$RUNNER_TEMP/lighthouse" --no-save --no-audit --no-fund lighthouse@13.9.1 puppeteer-core@26.3.0
+      - name: Audit site/ in both colour schemes (fails under 90)
+        env:
+          MIN_SCORE: "90"
+        run: |
+          cat > "$RUNNER_TEMP/lighthouse/audit.mjs" <<'EOF'
+          import fs from 'node:fs';
+          import http from 'node:http';
+          import path from 'node:path';
+          import lighthouse from 'lighthouse';
+          import puppeteer from 'puppeteer-core';
+
+          const root = path.resolve(process.argv[2]);
+          const min = Number(process.env.MIN_SCORE);
+          const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
+            '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json' };
+          const missing = new Set();
+          const server = http.createServer((req, res) => {
+            let p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+            if (p.endsWith('/')) p += 'index.html';
+            const file = path.join(root, p);
+            if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) {
+              missing.add(p);
+              res.writeHead(404).end();
+              return;
+            }
+            res.writeHead(200, { 'content-type': types[path.extname(file)] ?? 'application/octet-stream' });
+            fs.createReadStream(file).pipe(res);
+          }).listen(0);
+          const url = `http://localhost:${server.address().port}/`;
+
+          const browser = await puppeteer.launch({
+            executablePath: process.env.CHROME_PATH,
+            headless: true,
+            args: ['--no-sandbox'],
+          });
+          let failed = false;
+          for (const scheme of ['light', 'dark']) {
+            const page = await browser.newPage();
+            await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }]);
+            const { lhr } = await lighthouse(url, { onlyCategories: ['accessibility'], logLevel: 'error' }, undefined, page);
+            const active = await page.evaluate((s) => matchMedia(`(prefers-color-scheme: ${s})`).matches, scheme);
+            const score = Math.round(lhr.categories.accessibility.score * 100);
+            console.log(`${scheme}: accessibility ${score} (media query active: ${active})`);
+            for (const audit of Object.values(lhr.audits)) {
+              if (audit.scoreDisplayMode === 'binary' && audit.score === 0) {
+                console.log(`  failing: ${audit.id}: ${audit.title}`);
+              }
+            }
+            if (!active) {
+              console.log(`::error::The ${scheme} run did not have prefers-color-scheme: ${scheme} active.`);
+              failed = true;
+            }
+            if (score < min) {
+              console.log(`::error::Accessibility ${score} in ${scheme} is under ${min}.`);
+              failed = true;
+            }
+            await page.close();
+          }
+          for (const p of missing) console.log(`::warning::site/ has no file for ${p} (404 during the audit).`);
+          await browser.close();
+          server.close();
+          process.exit(failed ? 1 : 0);
+          EOF
+          CHROME_PATH="$(command -v google-chrome || command -v chromium)" node "$RUNNER_TEMP/lighthouse/audit.mjs" site

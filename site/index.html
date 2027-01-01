@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trout: an agent-maintained task board inside your web app</title>
+  <meta name="description" content="Trout is a Claude Code plugin that puts an agent-maintained task board inside your own web app, behind your existing sign-in.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://tonydwoodhouse.github.io/trout/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tonydwoodhouse.github.io/trout/">
+  <meta property="og:title" content="Trout: an agent-maintained task board inside your web app">
+  <meta property="og:description" content="Trout is a Claude Code plugin that puts an agent-maintained task board inside your own web app, behind your existing sign-in.">
+  <meta property="og:image" content="https://tonydwoodhouse.github.io/trout/img/brand/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="The Trout logo and the line &quot;Task routing. A board your agent maintains.&quot; beside a slice of a Trout board, showing new tasks waiting for triage above the Backlog and To do columns.">
+  <meta name="twitter:image:alt" content="The Trout logo and the line &quot;Task routing. A board your agent maintains.&quot; beside a slice of a Trout board, showing new tasks waiting for triage above the Backlog and To do columns.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/brand/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/brand/favicon-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
+  <link rel="apple-touch-icon" href="img/brand/favicon-180.png">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="lockup" href="./">
+        <picture>
+          <source srcset="img/brand/mark-dark.svg" media="(prefers-color-scheme: dark)">
+          <img src="img/brand/mark.svg" width="22" height="22" alt="">
+        </picture>
+        <picture>
+          <source srcset="img/brand/wordmark-dark.svg" media="(prefers-color-scheme: dark)">
+          <img src="img/brand/wordmark.svg" width="39" height="12" alt="Trout">
+        </picture>
+      </a>
+      <a class="header-link" href="https://github.com/tonydwoodhouse/trout">GitHub</a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap">
+        <p class="eyebrow">Task Routing, a Claude Code plugin</p>
+        <h1 id="hero-title">An agent-maintained task board inside your web app</h1>
+        <p class="lede">Your team files work, comments and approves on a board in your own ASP.NET app, behind your existing sign-in. Claude does the rest: it triages the inbox, sets priority and labels, moves the work along and records what shipped where.</p>
+
+        <figure class="shot">
+          <div class="window">
+          <div class="window-bar" aria-hidden="true">
+            <span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span>
+            <span class="window-url">your-app.example/trout</span>
+          </div>
+          <picture>
+            <source srcset="img/board-dark.png" media="(prefers-color-scheme: dark)">
+            <img src="img/board-light.png" width="1740" height="900"
+                 alt="The Stock product board in Trout: a Needs triage strip with three new tasks above six columns, Backlog, To do, In progress, Blocked, In review and Done, whose cards carry priorities, labels, assignees, green Staging badges in In review and Production badges on every Done card.">
+          </picture>
+          </div>
+        </figure>
+
+        <section class="setup" aria-labelledby="setup-title">
+          <h2 id="setup-title">Get it running in four steps</h2>
+          <ol class="steps">
+            <li class="step">
+              <h3>Add the Trout marketplace</h3>
+              <p>In Claude Code, run:</p>
+              <div class="command">
+                <code id="cmd-marketplace">/plugin marketplace add tonydwoodhouse/trout</code>
+                <button class="button button-secondary" type="button" data-copy="cmd-marketplace" hidden><span class="copy-label">Copy</span><span class="visually-hidden"> the marketplace command</span></button>
+              </div>
+            </li>
+            <li class="step">
+              <h3>Install the plugin</h3>
+              <p>Still in Claude Code:</p>
+              <div class="command">
+                <code id="cmd-install">/plugin install trout@trout</code>
+                <button class="button button-secondary" type="button" data-copy="cmd-install" hidden><span class="copy-label">Copy</span><span class="visually-hidden"> the install command</span></button>
+              </div>
+            </li>
+            <li class="step">
+              <h3>Install its dependencies, once</h3>
+              <p>Claude Code doesn’t do this for plugins. In a terminal, open the plugin’s folder (<code>/plugin</code> shows where it is) and run:</p>
+              <div class="command">
+                <code id="cmd-npm">npm install</code>
+                <button class="button button-secondary" type="button" data-copy="cmd-npm" hidden><span class="copy-label">Copy</span><span class="visually-hidden"> the npm command</span></button>
+              </div>
+            </li>
+            <li class="step">
+              <h3>Add the board to your app</h3>
+              <p>Open Claude Code in your web app’s repository and run this. It asks a few questions, builds the board into your app and tells you what’s left to do.</p>
+              <div class="command">
+                <code id="cmd-init">/trout:init</code>
+                <button class="button button-secondary" type="button" data-copy="cmd-init" hidden><span class="copy-label">Copy</span><span class="visually-hidden"> the init command</span></button>
+              </div>
+            </li>
+          </ol>
+          <p class="visually-hidden" role="status" id="copy-status"></p>
+          <p class="setup-needs"><strong>You’ll need</strong> an ASP.NET Core app (.NET 8 or later) that already signs its users in, SQL Server or Azure SQL, and Node.js 20 or later.</p>
+        </section>
+
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="how-title">
+      <div class="wrap">
+        <h2 id="how-title">How it works</h2>
+        <p class="section-lede">Two halves share one schema and never call each other.</p>
+        <figure class="flow">
+          <svg class="flow-wide" viewBox="0 0 1000 80" role="img" aria-labelledby="flow-wide-title">
+            <title id="flow-wide-title">Claude Code talks to the Trout MCP server, which writes to one shared database. Your app’s board reads and writes the same database, and your team uses the board.</title>
+            <g>
+            <rect class="flow-box" x="0.5" y="4.5" width="171" height="71" rx="8"/>
+            <text class="flow-title" x="86" y="34.5">Claude Code</text>
+            <text class="flow-sub" x="86" y="54.5">in your terminal</text>
+            </g>
+            <g>
+            <rect class="flow-box" x="207.5" y="4.5" width="171" height="71" rx="8"/>
+            <text class="flow-title" x="293" y="34.5">MCP server</text>
+            <text class="flow-sub" x="293" y="54.5">trout-mcp, Node</text>
+            </g>
+            <g class="flow-hub">
+            <rect class="flow-box" x="414.5" y="4.5" width="171" height="71" rx="8"/>
+            <text class="flow-title" x="500" y="34.5">One shared database</text>
+            <text class="flow-sub" x="500" y="54.5">SQL Server</text>
+            </g>
+            <g>
+            <rect class="flow-box" x="621.5" y="4.5" width="171" height="71" rx="8"/>
+            <text class="flow-title" x="707" y="34.5">Your app’s board</text>
+            <text class="flow-sub" x="707" y="54.5">ASP.NET, your sign-in</text>
+            </g>
+            <g>
+            <rect class="flow-box" x="828.5" y="4.5" width="171" height="71" rx="8"/>
+            <text class="flow-title" x="914" y="34.5">Your team</text>
+            <text class="flow-sub" x="914" y="54.5">file, comment, approve</text>
+            </g>
+            <path class="flow-line" d="M177 40H202"/>
+            <path class="flow-head" d="M202 40L196 34L196 46Z"/>
+            <path class="flow-line" d="M384 40H409"/>
+            <path class="flow-head" d="M409 40L403 34L403 46Z"/>
+            <path class="flow-line" d="M591 40H616"/>
+            <path class="flow-head" d="M591 40L597 34L597 46Z"/>
+            <path class="flow-line" d="M798 40H823"/>
+            <path class="flow-head" d="M798 40L804 34L804 46Z"/>
+          </svg>
+          <svg class="flow-narrow" viewBox="0 0 300 448" role="img" aria-labelledby="flow-narrow-title">
+            <title id="flow-narrow-title">Claude Code talks to the Trout MCP server, which writes to one shared database. Your app’s board reads and writes the same database, and your team uses the board.</title>
+            <g>
+            <rect class="flow-box" x="20.5" y="0.5" width="259" height="63" rx="8"/>
+            <text class="flow-title" x="150" y="30.5">Claude Code</text>
+            <text class="flow-sub" x="150" y="50.5">in your terminal</text>
+            </g>
+            <g>
+            <rect class="flow-box" x="20.5" y="96.5" width="259" height="63" rx="8"/>
+            <text class="flow-title" x="150" y="126.5">MCP server</text>
+            <text class="flow-sub" x="150" y="146.5">trout-mcp, Node</text>
+            </g>
+            <g class="flow-hub">
+            <rect class="flow-box" x="20.5" y="192.5" width="259" height="63" rx="8"/>
+            <text class="flow-title" x="150" y="222.5">One shared database</text>
+            <text class="flow-sub" x="150" y="242.5">SQL Server</text>
+            </g>
+            <g>
+            <rect class="flow-box" x="20.5" y="288.5" width="259" height="63" rx="8"/>
+            <text class="flow-title" x="150" y="318.5">Your app’s board</text>
+            <text class="flow-sub" x="150" y="338.5">ASP.NET, your sign-in</text>
+            </g>
+            <g>
+            <rect class="flow-box" x="20.5" y="384.5" width="259" height="63" rx="8"/>
+            <text class="flow-title" x="150" y="414.5">Your team</text>
+            <text class="flow-sub" x="150" y="434.5">file, comment, approve</text>
+            </g>
+            <path class="flow-line" d="M150 69V91"/>
+            <path class="flow-head" d="M150 91L144 85L156 85Z"/>
+            <path class="flow-line" d="M150 165V187"/>
+            <path class="flow-head" d="M150 187L144 181L156 181Z"/>
+            <path class="flow-line" d="M150 261V283"/>
+            <path class="flow-head" d="M150 261L144 267L156 267Z"/>
+            <path class="flow-line" d="M150 357V379"/>
+            <path class="flow-head" d="M150 357L144 363L156 363Z"/>
+          </svg>
+        </figure>
+        <div class="columns">
+          <div>
+            <h3>The agent interface</h3>
+            <p><code>trout-mcp</code> is a Node MCP server that Claude Code starts locally, pointed at the shared database with its own least-privilege login. Trout’s skills and commands drive the agent through it.</p>
+          </div>
+          <div>
+            <h3>The scaffolded runtime</h3>
+            <p><code>/trout:init</code> generates the board, task pages and API endpoints into your web project. You mount it with two lines in <code>Program.cs</code>, and it runs in production with your app.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="why-title">
+      <div class="wrap">
+        <h2 id="why-title">Why Trout</h2>
+        <ul class="points">
+          <li>
+            <h3>The board is where your people already are</h3>
+            <p>It is scaffolded into your app and uses its sign-in. There is nothing new to sign up for, and no data leaves your infrastructure.</p>
+          </li>
+          <li>
+            <h3>The agent keeps the books; people make the calls</h3>
+            <p>People file, comment, approve, request changes and reopen. Priority, assignee, labels, dates and moving work forward belong to the agent, so nobody spends a morning dragging cards.</p>
+          </li>
+          <li>
+            <h3>Releases are first-class</h3>
+            <p>At deploy time the agent reads task keys from the commit range, opens a release and stamps each environment. Every card shows how far its work has got, derived, so it cannot drift.</p>
+          </li>
+          <li>
+            <h3>One database for every app</h3>
+            <p>Every table carries the app, the schema handles version skew, and migrations are additive and only run explicitly, so one app upgrading never breaks another.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="runs-title">
+      <div class="wrap">
+        <h2 id="runs-title">What it runs</h2>
+        <p class="section-lede">Plugins run with your user’s permissions, so here is everything Trout does on your machine and your network.</p>
+        <table class="runs">
+          <thead>
+            <tr><th scope="col">Component</th><th scope="col">What it runs</th><th scope="col">What it touches</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">MCP server</th>
+              <td data-label="Runs"><code>node ${CLAUDE_PLUGIN_ROOT}/<wbr>mcp/<wbr>src/<wbr>index.mjs</code>, over stdio</td>
+              <td data-label="Touches">Your task database, over TDS (SQL Server) only</td>
+            </tr>
+            <tr>
+              <th scope="row">Commands</th>
+              <td data-label="Runs"><code>node ${CLAUDE_PLUGIN_ROOT}/<wbr>scripts/<wbr>trout.mjs &lt;command&gt;</code></td>
+              <td data-label="Touches">The task database; files under <code>Trout/</code> in your web project; <code>appsettings.Development.json</code> (a <code>Trout</code> section, written once)</td>
+            </tr>
+            <tr>
+              <th scope="row">Config</th>
+              <td data-label="Runs">None</td>
+              <td data-label="Touches"><code>~/.trout/<wbr>projects/<wbr>&lt;project&gt;-&lt;hash&gt;.json</code>: the runtime connection string and a deployment label, outside every repository</td>
+            </tr>
+            <tr>
+              <th scope="row">Hooks</th>
+              <td data-label="Runs">None</td>
+              <td data-label="Touches">None</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>Trout makes no HTTP calls and sends no telemetry. An admin connection string, needed only to create or migrate the schema, is prompted for, used once and never written to disk.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="roadmap-title">
+      <div class="wrap">
+        <h2 id="roadmap-title">Next up</h2>
+        <p class="section-lede">Trout 1.0 supports SQL Server and Azure SQL with ASP.NET Core hosts.</p>
+        <ul class="roadmap">
+          <li><strong>Easier to try.</strong> A one-command local demo with a seeded board, so you can see Trout working before wiring it into an app.</li>
+          <li><strong>Postgres.</strong> The schema is already ported; the dialect is being wired up.</li>
+          <li><strong>More host stacks.</strong> A shared board front end with thin adapters per stack, starting with Node (NestJS), then Python (FastAPI).</li>
+          <li><strong>A standalone board app</strong> for teams whose app can’t host the board itself.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Trout is released under the <a href="https://github.com/tonydwoodhouse/trout/blob/main/LICENSE">MIT licence</a>.</p>
+      <ul class="footer-links">
+        <li><a href="https://github.com/tonydwoodhouse/trout">GitHub</a></li>
+        <li><a href="https://github.com/tonydwoodhouse/trout/blob/main/SECURITY.md">Security policy</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>
