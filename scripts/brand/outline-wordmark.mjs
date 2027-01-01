@@ -108,8 +108,8 @@ export function wordmarkSvg(mark, fill) {
 // The stripe as a capsule, so it can be cut out of the body with evenodd
 // instead of painted over it: the lockups sit on any background.
 function stripeCutOut(tokens, width) {
-  const m = tokens.mark.stripe.match(/^M([\d.]+) ([\d.]+)H([\d.]+)$/);
-  if (!m) throw new Error(`unexpected stripe path ${tokens.mark.stripe}`);
+  const m = tokens.mark.stripeOnDark.match(/^M([\d.]+) ([\d.]+)H([\d.]+)$/);
+  if (!m) throw new Error(`unexpected stripe path ${tokens.mark.stripeOnDark}`);
   const [x0, y, x1] = m.slice(1).map(Number);
   const r = width / 2;
   return `M${num(x0)} ${num(y - r)}H${num(x1)}A${num(r)} ${num(r)} 0 0 1 ${num(x1)} ${num(y + r)}H${num(x0)}A${num(r)} ${num(r)} 0 0 1 ${num(x0)} ${num(y - r)}Z`;

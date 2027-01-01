@@ -80,6 +80,8 @@ for (const [name, expected] of Object.entries(LOCKUPS)) {
     const [body, tail, wordmark] = elements(svg, 'path');
     assert.ok(body.d.startsWith(tokens.mark.body), 'the body is the committed mark');
     assert.equal(body['fill-rule'], 'evenodd', 'the stripe is cut out of the body');
+    const [, stripeStart] = tokens.mark.stripeOnDark.match(/^M([\d.]+) /);
+    assert.ok(body.d.slice(tokens.mark.body.length).startsWith(`M${stripeStart} `), 'the cut-out starts where the dark fish stripe does');
     assert.equal(tail.d, tokens.mark.tail);
     assert.equal(elements(svg, 'g')[0].transform, `scale(${+(22 / 24).toFixed(6)})`);
 

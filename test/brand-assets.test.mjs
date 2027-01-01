@@ -20,7 +20,7 @@ function elements(svg, tag) {
   );
 }
 
-function assertFish(svg, { ink, stripe, stripeWidth }) {
+function assertFish(svg, { ink, stripe, stripeWidth, stripePath = mark.stripe }) {
   assert.deepEqual(elements(svg, 'svg')[0].viewBox, mark.viewBox);
   const paths = elements(svg, 'path');
   assert.equal(paths.length, 3);
@@ -28,7 +28,7 @@ function assertFish(svg, { ink, stripe, stripeWidth }) {
   assert.deepEqual(body, { d: mark.body, fill: ink });
   assert.deepEqual(tail, { d: mark.tail, fill: ink });
   assert.deepEqual(line, {
-    d: mark.stripe,
+    d: stripePath,
     stroke: stripe,
     'stroke-width': String(stripeWidth),
     'stroke-linecap': 'round',
@@ -37,17 +37,18 @@ function assertFish(svg, { ink, stripe, stripeWidth }) {
 
 const read = (name) => readFile(join(BRAND_DIR, name), 'utf8');
 
+// The dark fish (light-theme ink) starts its stripe further from the tail.
 const MARKS = {
-  'mark.svg': { ink: colour.light.text, stripe: tokens.accent.samples.light },
-  'mark-dark.svg': { ink: colour.dark.text, stripe: tokens.accent.samples.dark },
-  'mark-mono.svg': { ink: colour.light.text, stripe: colour.light.surface },
-  'mark-mono-dark.svg': { ink: colour.dark.text, stripe: colour.dark.surface },
+  'mark.svg': { ink: colour.light.text, stripe: tokens.accent.samples.light, stripePath: mark.stripeOnDark },
+  'mark-dark.svg': { ink: colour.dark.text, stripe: tokens.accent.samples.dark, stripePath: mark.stripe },
+  'mark-mono.svg': { ink: colour.light.text, stripe: colour.light.surface, stripePath: mark.stripeOnDark },
+  'mark-mono-dark.svg': { ink: colour.dark.text, stripe: colour.dark.surface, stripePath: mark.stripe },
 };
 
-for (const [name, { ink, stripe }] of Object.entries(MARKS)) {
+for (const [name, { ink, stripe, stripePath }] of Object.entries(MARKS)) {
   test(`${name} matches the mark in tokens.json`, async () => {
     const svg = await read(name);
-    assertFish(svg, { ink, stripe, stripeWidth: markStripe });
+    assertFish(svg, { ink, stripe, stripeWidth: markStripe, stripePath });
     assert.equal(elements(svg, 'rect').length, 0);
     assert.equal(elements(svg, 'g').length, 0);
   });

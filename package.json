@@ -1,6 +1,6 @@
 {
   "name": "trout",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "type": "module",
   "description": "Trout (Task Routing) - a Claude Code plugin: shared task database, MCP server, ASP.NET board scaffold.",
