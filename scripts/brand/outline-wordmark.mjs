@@ -15,8 +15,8 @@
 // The output is deterministic: the same fonts give byte-identical files.
 
 import { readFile, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { isEntryPoint } from '../is-entry-point.mjs';
 import opentype from 'opentype.js';
 
 import { loadTokens, BRAND_DIR } from './build.mjs';
@@ -228,7 +228,7 @@ async function main() {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isEntryPoint(import.meta.url)) {
   main().catch((err) => {
     console.error(err.message);
     process.exit(1);

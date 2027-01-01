@@ -15,6 +15,7 @@
 
 import { readFile, writeFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
+import { isEntryPoint } from '../is-entry-point.mjs';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 
@@ -117,7 +118,7 @@ export async function renderSocialPreview({ headline = HEADLINE } = {}) {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isEntryPoint(import.meta.url)) {
   const { values } = parseArgs({ options: { headline: { type: 'string', default: HEADLINE } } });
   const { png, font } = await renderSocialPreview({ headline: values.headline });
   await writeFile(SOCIAL_PREVIEW_PATH, png);

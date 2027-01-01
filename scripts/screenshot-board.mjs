@@ -46,7 +46,12 @@ const OUT = join(ROOT, 'site', 'img');
 const BASE = process.env.TROUT_TEST_CONNECTION
   || 'Server=localhost,14330;Database=master;User ID=sa;Password=Trout_Dev_2026!;Encrypt=true;TrustServerCertificate=true';
 const DB = `trout_shots_${newId().toLowerCase()}`;
-const withDb = (cs, db) => cs.replace(/(Database|Initial Catalog)\s*=\s*[^;]*/i, `Database=${db}`);
+const withDb = (cs, db) => {
+  const database = /(^|;)\s*(?:Database|Initial\s*Catalog)\s*=\s*[^;]*/gi;
+  return database.test(cs)
+    ? cs.replace(database, (_, prefix) => `${prefix}Database=${db}`)
+    : `${cs.replace(/;?$/, ';')}Database=${db}`;
+};
 const widthArg = process.argv.indexOf('--width');
 const WIDTH = widthArg > 0 ? Number(process.argv[widthArg + 1]) : 1740;
 if (!Number.isInteger(WIDTH) || WIDTH < 800) throw new Error('--width takes a whole number of pixels, 800 or more.');

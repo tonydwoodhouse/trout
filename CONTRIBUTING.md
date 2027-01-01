@@ -32,7 +32,7 @@ Set `TROUT_TEST_DOTNET=1` as well to run the suites that scaffold and drive a
 real net8.0 host (needs the .NET 8 SDK). To try your local copy as a plugin, run
 `claude --plugin-dir <path to this repo>` from a host app's repository.
 
-CI runs the unit tests on Node 20 and 22, the full integration suite against
+CI runs the unit tests on Node 22 and 24, the full integration suite against
 SQL Server 2022 with .NET 8, and `claude plugin validate --strict .`.
 
 ## Pull requests

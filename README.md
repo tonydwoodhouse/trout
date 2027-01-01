@@ -63,7 +63,7 @@ Trout has two halves that share one schema and never call each other:
 ## Requirements
 
 - Claude Code
-- Node.js 20 or later, for the MCP server and the CLI
+- Node.js 22.12 or later, for the MCP server and the CLI
 - SQL Server or Azure SQL (tested against SQL Server 2022): one database that
   every host app shares
 - An ASP.NET Core app targeting **net8.0 or later** to host the board. It must

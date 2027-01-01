@@ -13,6 +13,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isEntryPoint } from '../is-entry-point.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const TOKENS_PATH = join(ROOT, 'brand', 'tokens.json');
@@ -183,7 +184,7 @@ async function main() {
   console.log(`copied ${copied.length} brand files into ${SITE_BRAND_DIR.slice(ROOT.length + 1)}`);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isEntryPoint(import.meta.url)) {
   main().catch((err) => {
     console.error(err.message);
     process.exit(1);
