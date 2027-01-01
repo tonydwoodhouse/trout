@@ -1,0 +1,635 @@
+/* Trout landing page. Every colour, font, radius and space comes from tokens.css. */
+
+/* Sizes the brand scale has no token for, because the board has no use for
+   them: the hero headline, the lede and a 16 px reading size for page prose
+   (the board's body size, 14, is this page's small text). */
+:root {
+  --page-hero: clamp(30px, 6vw, 48px);
+  --page-lede: 18px;
+  --page-body: 16px;
+  --page-width: 1080px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--t-bg);
+  color: var(--t-text);
+  font-family: var(--t-font);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-size: var(--page-body);
+  line-height: var(--t-line-body);
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+code {
+  font-family: var(--t-mono);
+  font-size: 0.875em;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: var(--t-weight-page-title);
+  line-height: 1.2;
+}
+
+p {
+  margin: 0;
+}
+
+/* Links: accent, underlined with --t-link-line, 1 px, offset 2 px. */
+a {
+  color: var(--t-accent);
+  text-decoration: underline;
+  text-decoration-color: var(--t-link-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Focus: 2 px ink ring, 2 px offset. */
+:focus-visible {
+  outline: 2px solid var(--t-focus);
+  outline-offset: 2px;
+}
+
+main:focus {
+  outline: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: var(--t-space-2);
+  left: var(--t-space-2);
+  z-index: 10;
+  padding: var(--t-space-2) var(--t-space-3);
+  border-radius: var(--t-radius-button);
+  background: var(--t-accent);
+  color: var(--t-on-accent);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 0 var(--t-space-5);
+}
+
+/* Header: the 3 px accent rule, then a 56 px surface bar. */
+.site-header {
+  background: var(--t-surface);
+  border-top: 3px solid var(--t-rule);
+  border-bottom: 1px solid var(--t-border);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--t-space-4);
+  min-height: 56px;
+}
+
+/* Lockup: 22 px mark, 9 px gap, the wordmark at its 18 px size. */
+.lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  border-radius: var(--t-radius-small);
+}
+
+.header-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--t-size-body);
+  font-weight: 550;
+}
+
+/* Buttons: ink primary, bordered secondary. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--t-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--t-radius-button);
+  font: inherit;
+  font-size: var(--t-size-body);
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button[hidden] {
+  display: none;
+}
+
+.button-primary {
+  background: var(--t-accent);
+  color: var(--t-on-accent);
+}
+
+.button-secondary {
+  background: var(--t-surface);
+  border-color: var(--t-strong);
+  color: var(--t-text);
+}
+
+.button-secondary:hover {
+  background: var(--t-sunken);
+}
+
+/* Hero */
+.hero {
+  padding: var(--t-space-6) 0;
+}
+
+.eyebrow {
+  margin-bottom: var(--t-space-3);
+  color: var(--t-accent);
+  font-size: var(--t-size-body);
+  font-weight: 550;
+}
+
+.hero h1 {
+  max-width: 18ch;
+  font-size: var(--page-hero);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.lede {
+  max-width: 62ch;
+  margin-top: var(--t-space-4);
+  color: var(--t-muted);
+  font-size: var(--page-lede);
+}
+
+/* Setup: numbered steps, each with its own command. */
+.setup {
+  max-width: 640px;
+  margin-top: calc(var(--t-space-6) + var(--t-space-4));
+}
+
+.setup h2 {
+  font-size: var(--t-size-board-name);
+  font-weight: var(--t-weight-board-name);
+}
+
+.steps {
+  display: grid;
+  gap: var(--t-space-5);
+  margin: var(--t-space-5) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.step {
+  position: relative;
+  padding-left: 44px;
+  counter-increment: step;
+}
+
+.step::before {
+  content: counter(step);
+  position: absolute;
+  top: -2px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--t-radius-pill);
+  background: var(--t-accent);
+  color: var(--t-on-accent);
+  font-size: var(--t-size-body);
+  font-weight: 700;
+}
+
+/* A line joining the numbers, down to the next step. */
+.step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 34px;
+  bottom: calc(-1 * var(--t-space-5) + 6px);
+  left: 13.5px;
+  width: 1px;
+  background: var(--t-border);
+}
+
+.step h3 {
+  font-size: var(--t-size-section);
+  font-weight: var(--t-weight-section);
+  line-height: 24px;
+}
+
+.step p {
+  margin: var(--t-space-1) 0 var(--t-space-2);
+  color: var(--t-muted);
+  font-size: var(--t-size-body);
+}
+
+.setup-needs {
+  margin-top: var(--t-space-5);
+  padding: var(--t-space-3) var(--t-space-4);
+  border-left: 3px solid var(--t-accent);
+  border-radius: var(--t-radius-small);
+  background: var(--t-surface);
+  color: var(--t-muted);
+  font-size: var(--t-size-body);
+}
+
+.setup-needs strong {
+  color: var(--t-text);
+  font-weight: 650;
+}
+
+.command {
+  display: flex;
+  align-items: center;
+  gap: var(--t-space-3);
+  padding: var(--t-space-1) var(--t-space-1) var(--t-space-1) var(--t-space-4);
+  min-height: 54px;
+  background: var(--t-surface);
+  border: 1px solid var(--t-border);
+  border-radius: var(--t-radius-card);
+  box-shadow: var(--t-shadow);
+}
+
+.command code {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--t-size-body);
+}
+
+.command .button {
+  flex: none;
+  min-width: 72px;
+}
+
+.shot {
+  margin: var(--t-space-6) 0 0;
+}
+
+/* The screenshot in a plain browser window, lifted off the page by an
+   accent glow, so the board is the first thing the eye lands on. */
+.window {
+  overflow: hidden;
+  border: 1px solid var(--t-strong);
+  border-radius: var(--t-radius-panel);
+  background: var(--t-surface);
+  box-shadow:
+    0 0 48px color-mix(in srgb, var(--t-accent) 28%, transparent),
+    0 30px 60px -20px color-mix(in srgb, var(--t-accent) 55%, transparent),
+    0 12px 24px -12px color-mix(in srgb, var(--t-accent) 40%, transparent);
+}
+
+.window-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 var(--t-space-3);
+  border-bottom: 1px solid var(--t-border);
+  background: var(--t-sunken);
+}
+
+.window-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--t-radius-pill);
+  background: var(--t-strong);
+}
+
+.window-url {
+  margin: 0 auto;
+  padding: 2px var(--t-space-4);
+  border-radius: var(--t-radius-pill);
+  background: var(--t-surface);
+  color: var(--t-muted);
+  font-size: var(--t-size-meta);
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Sections */
+.section {
+  padding: var(--t-space-6) 0;
+  border-top: 1px solid var(--t-border);
+}
+
+.section h2 {
+  font-size: var(--t-size-page-title);
+  font-weight: var(--t-weight-page-title);
+}
+
+/* A short accent bar above each section heading. */
+.section h2::before {
+  content: "";
+  display: block;
+  width: 32px;
+  height: 3px;
+  margin-bottom: var(--t-space-3);
+  border-radius: 2px;
+  background: var(--t-accent);
+}
+
+.section h3 {
+  font-size: var(--t-size-section);
+  font-weight: var(--t-weight-section);
+}
+
+.section-lede {
+  margin-top: var(--t-space-2);
+  color: var(--t-muted);
+}
+
+.section > .wrap > p:not(.section-lede) {
+  max-width: 70ch;
+  margin-top: var(--t-space-4);
+  color: var(--t-muted);
+  font-size: var(--t-size-body);
+}
+
+/* How it works */
+.flow {
+  margin: var(--t-space-5) 0 0;
+}
+
+.flow svg {
+  width: 100%;
+  font-family: var(--t-font);
+}
+
+.flow-narrow {
+  display: none !important;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.flow-box {
+  fill: var(--t-surface);
+  stroke: var(--t-strong);
+}
+
+.flow-hub .flow-box {
+  fill: var(--t-sunken);
+  stroke: var(--t-accent);
+  stroke-width: 1.5;
+}
+
+.flow-title {
+  fill: var(--t-text);
+  font-size: var(--t-size-section);
+  font-weight: var(--t-weight-section);
+  text-anchor: middle;
+}
+
+.flow-sub {
+  fill: var(--t-muted);
+  font-size: var(--t-size-meta);
+  text-anchor: middle;
+}
+
+.flow-line {
+  fill: none;
+  stroke: var(--t-accent);
+  stroke-width: 1.5;
+}
+
+.flow-head {
+  fill: var(--t-accent);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--t-space-5);
+  margin-top: var(--t-space-5);
+}
+
+.columns p,
+.points p {
+  margin-top: var(--t-space-2);
+  color: var(--t-muted);
+  font-size: var(--t-size-body);
+}
+
+/* Why Trout */
+.points {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--t-space-3);
+  margin: var(--t-space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.points li {
+  padding: var(--t-space-4) var(--t-space-5);
+  background: var(--t-surface);
+  border: 1px solid var(--t-border);
+  border-radius: var(--t-radius-panel);
+  box-shadow: var(--t-shadow);
+}
+
+/* What it runs */
+.runs {
+  width: 100%;
+  margin-top: var(--t-space-5);
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--t-surface);
+  border: 1px solid var(--t-border);
+  border-radius: var(--t-radius-panel);
+  font-size: var(--t-size-body);
+}
+
+.runs th,
+.runs td {
+  padding: var(--t-space-3) var(--t-space-4);
+  text-align: left;
+  vertical-align: top;
+}
+
+.runs thead th {
+  color: var(--t-muted);
+  font-size: var(--t-size-meta);
+  font-weight: var(--t-weight-section);
+  border-bottom: 1px solid var(--t-border);
+}
+
+.runs tbody tr + tr > * {
+  border-top: 1px solid var(--t-border);
+}
+
+.runs tbody th {
+  font-weight: var(--t-weight-section);
+  white-space: nowrap;
+}
+
+/* Roadmap */
+.roadmap {
+  display: grid;
+  gap: var(--t-space-2);
+  max-width: 70ch;
+  margin: var(--t-space-4) 0 0;
+  padding-left: var(--t-space-5);
+}
+
+/* Footer */
+.site-footer {
+  padding: var(--t-space-5) 0 var(--t-space-6);
+  background: var(--t-surface);
+  border-top: 1px solid var(--t-border);
+  color: var(--t-muted);
+  font-size: var(--t-size-body);
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--t-space-3) var(--t-space-5);
+}
+
+.footer-links {
+  display: flex;
+  gap: var(--t-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Below 720 px: one column, a vertical diagram, the table as stacked rows. */
+@media (max-width: 719px) {
+  .wrap {
+    padding: 0 var(--t-space-4);
+  }
+
+  .lede {
+    font-size: var(--page-body);
+  }
+
+  .hero,
+  .section {
+    padding: var(--t-space-5) 0;
+  }
+
+  .shot {
+    margin-top: var(--t-space-5);
+  }
+
+  .window-url {
+    display: none;
+  }
+
+  .flow-wide {
+    display: none !important;
+  }
+
+  .flow-narrow {
+    display: block !important;
+  }
+
+  .columns,
+  .points {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .points li {
+    padding: var(--t-space-4);
+  }
+
+  .runs,
+  .runs tbody,
+  .runs tr,
+  .runs th,
+  .runs td {
+    display: block;
+  }
+
+  .runs thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .runs tbody tr + tr > * {
+    border-top: 0;
+  }
+
+  .runs tbody tr + tr {
+    border-top: 1px solid var(--t-border);
+  }
+
+  .runs tbody th {
+    padding-bottom: 0;
+  }
+
+  .runs td {
+    padding-top: var(--t-space-2);
+    padding-bottom: 0;
+  }
+
+  .runs td:last-child {
+    padding-bottom: var(--t-space-3);
+  }
+
+  .runs td::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--t-muted);
+    font-size: var(--t-size-meta);
+    font-weight: var(--t-weight-section);
+  }
+}

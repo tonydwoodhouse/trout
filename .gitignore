@@ -2,3 +2,5 @@ node_modules/
 trout.config.json
 *.local.json
 .env
+brand/.font/
+.DS_Store

@@ -6,6 +6,8 @@
 **Task Routing**: a Claude Code plugin that puts an agent-maintained task board
 inside your web app.
 
+See it at [tonydwoodhouse.github.io/trout](https://tonydwoodhouse.github.io/trout/).
+
 Your team files work, comments and approves on a board that lives in your own
 ASP.NET app, behind your existing sign-in. Claude does everything else: it triages
 the inbox, sets priority and labels, links duplicates and blockers, moves the work
@@ -221,6 +223,10 @@ Next up:
 Issues, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md)
 and the [code of conduct](CODE_OF_CONDUCT.md). Report security issues privately,
 as described in [SECURITY.md](SECURITY.md).
+
+For maintainers: the repository's social preview image is
+`brand/social-preview.png`. GitHub has no file setting for it, so it is uploaded
+by hand in the repository settings whenever it changes.
 
 ## License
 
